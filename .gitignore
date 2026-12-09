@@ -1,8 +1,8 @@
 # Dependencies & build outputs
 node_modules/
-dist/
-build/
-coverage/
+/dist/
+/build/
+/coverage/
 .vite/
 
 # Local environment secrets (NEVER commit API keys)
@@ -10,13 +10,13 @@ coverage/
 .env.local
 .env.*.local
 
-# Runtime SQLite databases & Playwright reports
-data/
+# Runtime SQLite databases & Playwright reports (rooted /data/ keeps server/data/ tracked!)
+/data/
 *.db
 *.sqlite
 *.sqlite-*
-playwright-report/
-test-results/
+/playwright-report/
+/test-results/
 
 # OS, archives & deploy temp
 .DS_Store
@@ -25,4 +25,4 @@ Thumbs.db
 *.zip
 .netlify/
 reliefswarm-ps02-single.html
-dist-single/
+/dist-single/
