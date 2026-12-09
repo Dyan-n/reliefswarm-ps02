@@ -78,7 +78,13 @@ AI-powered emergency logistics and disaster-response coordination platform built
    ```
    Open `http://localhost:3001`.
 
-5. **Deploy Full-Stack on Netlify (`netlify.toml` + `netlify/functions/api.ts`):**
+5. **Deploy Full-Stack on Vercel (`vercel.json` + `api/index.ts`):**
+   - Import your Git repository in Vercel (**Add New -> Project**) or deploy with `npx vercel --prod`.
+   - Vercel uses Node `24.x` (`package.json` `engines.node`), builds `dist/` via `npm run build`, and routes `/api/*` through `api/index.ts`.
+   - Set environment variables in **Vercel Project Settings -> Environment Variables**:
+     - `GEMINI_API_KEY`, `AUTH_SECRET` (`>= 16` chars), `OFFLINE_SHIFT_PIN` (6 digits), and optional `MONGODB_URI` + `MONGODB_DB_NAME=reliefswarm` (falls back to `/tmp/reliefswarm.db` per container if omitted).
+
+6. **Deploy Full-Stack on Netlify (`netlify.toml` + `netlify/functions/api.ts`):**
    - Connect your Git repository to Netlify (or deploy via Netlify CLI `npx netlify deploy --build --prod`).
    - Netlify runs `npm run build`, publishes `dist/`, and maps `/api/*` to the serverless Express adapter at `netlify/functions/api.ts`.
    - Set environment variables in **Netlify Site Configuration -> Environment Variables**:

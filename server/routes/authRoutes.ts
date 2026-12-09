@@ -61,9 +61,8 @@ export function createAuthRouter(store: SwarmStore): Router {
     const offlineLease = createOfflineEdgeLease(principalPayload);
     const clientSalt = crypto.randomBytes(12).toString('hex');
     const pinDigest = crypto
-      .createHash('sha256')
-      .update(`${clientSalt}:${config.offlineShiftPin}`)
-      .digest('hex');
+      .pbkdf2Sync(config.offlineShiftPin, clientSalt, 100_000, 32, 'sha256')
+      .toString('hex');
 
     recordAuditEvent(store.state, {
       actor: body.displayName,

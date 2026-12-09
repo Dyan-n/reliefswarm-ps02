@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { evaluateRoadPassability } from '../engine/bayesianHazard.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { recordAuditEvent } from '../services/auditLedger.js';
 import { answerWhatIfQuery, parseEmergencyMessage } from '../services/geminiService.js';
@@ -23,7 +23,11 @@ export function createIntakeRouter(store: SwarmStore): Router {
   /**
    * Semantic Intake Agent (Google Gemini + Prompt-Injection Firewall).
    */
-  router.post('/parse', validateBody(ParseMessageSchema), async (req, res) => {
+  router.post(
+    '/parse',
+    requireRole('commander', 'dispatcher', 'driver', 'supplier'),
+    validateBody(ParseMessageSchema),
+    async (req, res) => {
     const { rawText } = req.body as z.infer<typeof ParseMessageSchema>;
     const result = await parseEmergencyMessage(rawText);
 

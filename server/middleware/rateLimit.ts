@@ -15,6 +15,13 @@ export function createRateLimiter(options: { windowMs: number; maxRequests: numb
   return (req: Request, res: Response, next: NextFunction): void => {
     const key = req.ip || 'local';
     const now = Date.now();
+
+    if (buckets.size > 2000) {
+      for (const [bucketKey, bucket] of buckets.entries()) {
+        if (now >= bucket.resetAt) buckets.delete(bucketKey);
+      }
+    }
+
     const current = buckets.get(key);
 
     if (!current || now >= current.resetAt) {

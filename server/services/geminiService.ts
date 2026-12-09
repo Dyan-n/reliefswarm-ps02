@@ -96,8 +96,14 @@ function deterministicParseFallback(rawText: string): ParsedIntake {
  * Calls Google Gemini API securely from the server using `x-goog-api-key`
  * (NEVER exposed to the browser) with strict timeout and deterministic fallback.
  */
-async function callGeminiText(prompt: string, expectJson = false): Promise<string | null> {
-  if (!config.geminiApiKey || config.nodeEnv === 'test') {
+async function callGeminiText(
+  prompt: string,
+  expectJson = false,
+  runtimeOverride?: { apiKey?: string; model?: string }
+): Promise<string | null> {
+  const apiKey = runtimeOverride?.apiKey ?? (config.nodeEnv === 'test' ? '' : config.geminiApiKey);
+  const model = runtimeOverride?.model ?? config.geminiModel;
+  if (!apiKey) {
     return null;
   }
 
@@ -105,14 +111,14 @@ async function callGeminiText(prompt: string, expectJson = false): Promise<strin
   const timeout = setTimeout(() => controller.abort(), 7000);
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      config.geminiModel
+      model
     )}:generateContent`;
 
     const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-goog-api-key': config.geminiApiKey,
+        'x-goog-api-key': apiKey,
       },
       signal: controller.signal,
       body: JSON.stringify({
@@ -140,7 +146,10 @@ async function callGeminiText(prompt: string, expectJson = false): Promise<strin
 /**
  * Semantic Intake Agent (Google Gemini + Prompt-Injection Firewall + Zod Schema Enforcement).
  */
-export async function parseEmergencyMessage(rawText: string): Promise<IntakeAnalysisResult> {
+export async function parseEmergencyMessage(
+  rawText: string,
+  runtimeOverride?: { apiKey?: string; model?: string }
+): Promise<IntakeAnalysisResult> {
   const t0 = performance.now();
   const firewall = detectPromptInjection(rawText);
   if (firewall.blocked) {
@@ -158,7 +167,7 @@ export async function parseEmergencyMessage(rawText: string): Promise<IntakeAnal
     `INPUT_DATA: ${JSON.stringify(rawText)}`,
   ].join('\n');
 
-  const llmRaw = await callGeminiText(prompt, true);
+  const llmRaw = await callGeminiText(prompt, true, runtimeOverride);
   if (llmRaw) {
     try {
       const candidate = JSON.parse(llmRaw);

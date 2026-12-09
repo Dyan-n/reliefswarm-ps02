@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "PS 02: Autonomous Emergency Response & Supply Chain Logistics Swarm",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,blue \"tsx watch server/index.ts\" \"vite\"",
     "dev:server": "tsx watch server/index.ts",

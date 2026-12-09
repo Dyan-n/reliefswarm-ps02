@@ -77,9 +77,25 @@ export const offlineStore = {
     if (!lease?.clientSalt || !lease?.pinDigest || typeof crypto === 'undefined' || !crypto.subtle) {
       return false;
     }
-    const encoded = new TextEncoder().encode(`${lease.clientSalt}:${pin}`);
-    const hashBuf = await crypto.subtle.digest('SHA-256', encoded);
-    const hex = Array.from(new Uint8Array(hashBuf))
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(pin),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    const derivedBits = await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt: enc.encode(lease.clientSalt),
+        iterations: 100_000,
+        hash: 'SHA-256',
+      },
+      keyMaterial,
+      256
+    );
+    const hex = Array.from(new Uint8Array(derivedBits))
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');
     return hex === lease.pinDigest;

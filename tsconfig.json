@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "server", "tests", "netlify"]
+  "include": ["src", "server", "tests", "netlify", "api"]
 }

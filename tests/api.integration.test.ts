@@ -1,5 +1,7 @@
+import http from 'node:http';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import vercelHandler from '../api/index.js';
 import { handler as netlifyHandler } from '../netlify/functions/api.js';
 import { createApp } from '../server/index.js';
 
@@ -44,12 +46,18 @@ describe('API Integration: Auth, Zero-PII Pre-Auth, RBAC, Swarm & Sync', () => {
     expect(stateRes.status).toBe(200);
     const firstDecisionId = stateRes.body.decisions[0].id as string;
 
-    // Auditor cannot dispatch routes (403)
+    // Auditor cannot dispatch routes or mutate intake demand/stock (403)
     const denied = await request(app)
       .post('/api/swarm/decision')
       .set('Authorization', `Bearer ${auditorToken}`)
       .send({ decisionId: firstDecisionId, action: 'approve' });
     expect(denied.status).toBe(403);
+
+    const deniedIntake = await request(app)
+      .post('/api/intake/parse')
+      .set('Authorization', `Bearer ${auditorToken}`)
+      .send({ rawText: 'Shelter North needs 500 liters water' });
+    expect(deniedIntake.status).toBe(403);
 
     // Commander approves route & commits atomic leases
     const approved = await request(app)
@@ -127,5 +135,28 @@ describe('API Integration: Auth, Zero-PII Pre-Auth, RBAC, Swarm & Sync', () => {
     )) as { statusCode: number; body: string };
     expect(serverlessRes.statusCode).toBe(200);
     expect(JSON.parse(serverlessRes.body)).toMatchObject({ ok: true, service: 'reliefswarm-ps02' });
+  });
+
+  it('supports Vercel origin CORS checks and Vercel serverless rewrite invocations', async () => {
+    const { app } = createApp();
+    const allowedCors = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://reliefswarm-ps02.vercel.app');
+    expect(allowedCors.status).toBe(200);
+    expect(allowedCors.headers['access-control-allow-origin']).toBe(
+      'https://reliefswarm-ps02.vercel.app'
+    );
+
+    const server = http.createServer((req, res) => {
+      void vercelHandler(req, res);
+    });
+    const healthRes = await request(server).get('/api/index?__vercel_path=health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body).toMatchObject({ ok: true, service: 'reliefswarm-ps02' });
+
+    const readyRes = await request(server).get('/api/index?__vercel_path=auth/readiness');
+    expect(readyRes.status).toBe(200);
+    expect(readyRes.body.status).toBe('ready');
+    server.close();
   });
 });

@@ -13,15 +13,25 @@ import type { SwarmMongoRepository } from './storage/mongoStore.js';
 
 const LOCAL_ORIGIN_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const NETLIFY_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+\.netlify\.app$/;
+const VERCEL_ORIGIN_REGEX = /^https:\/\/[a-z0-9-]+\.vercel\.app$/;
 
 function isAllowedCorsOrigin(origin: string | undefined): boolean {
   if (!origin) return true;
-  if (LOCAL_ORIGIN_REGEX.test(origin) || NETLIFY_ORIGIN_REGEX.test(origin)) {
+  if (
+    LOCAL_ORIGIN_REGEX.test(origin) ||
+    NETLIFY_ORIGIN_REGEX.test(origin) ||
+    VERCEL_ORIGIN_REGEX.test(origin)
+  ) {
     return true;
   }
   const configuredOrigins = [
     process.env.URL,
     process.env.DEPLOY_PRIME_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
     process.env.ALLOWED_ORIGIN,
   ].filter(Boolean);
   return configuredOrigins.includes(origin);
@@ -33,6 +43,7 @@ function isAllowedCorsOrigin(origin: string | undefined): boolean {
  */
 export function createApp(dbPath?: string, mongoRepo?: SwarmMongoRepository | null) {
   const app = express();
+  app.set('trust proxy', 1);
   const store = new SwarmStore(dbPath, mongoRepo);
 
   app.use(
@@ -78,6 +89,7 @@ export function createApp(dbPath?: string, mongoRepo?: SwarmMongoRepository | nu
       ok: true,
       service: 'reliefswarm-ps02',
       geminiConfigured: Boolean(config.geminiApiKey),
+      geminiModel: config.geminiModel,
       database: store.getDatabaseStatus(),
     });
   });
@@ -86,8 +98,8 @@ export function createApp(dbPath?: string, mongoRepo?: SwarmMongoRepository | nu
   app.use('/api/swarm', createSwarmRouter(store));
   app.use('/api/intake', intakeLimiter, createIntakeRouter(store));
 
-  // Production static asset serving when built (skip inside Netlify Functions; Netlify CDN serves dist/)
-  if (config.nodeEnv === 'production' && !process.env.NETLIFY) {
+  // Production static asset serving when built (skip inside Netlify/Vercel serverless; edge CDN serves dist/)
+  if (config.nodeEnv === 'production' && !process.env.NETLIFY && !process.env.VERCEL) {
     const dirname = path.dirname(fileURLToPath(import.meta.url));
     const distDir = path.resolve(dirname, '../dist');
     app.use(express.static(distDir));

@@ -31,3 +31,8 @@ jobs:
 
       - name: 3. TypeScript & Production Bundle Check (Efficiency)
         run: npm run build
+
+      - name: 4. Serverless Bundle Check (Vercel & Netlify Node 24)
+        run: |
+          npx esbuild api/index.ts --bundle --platform=node --target=node24 --format=esm --external:node:sqlite --outfile=/tmp/vercel-fn.mjs
+          npx esbuild netlify/functions/api.ts --bundle --platform=node --target=node24 --format=esm --external:node:sqlite --outfile=/tmp/netlify-fn.mjs

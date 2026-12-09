@@ -24,5 +24,6 @@ Thumbs.db
 *.log
 *.zip
 .netlify/
+.vercel/
 reliefswarm-ps02-single.html
 /dist-single/

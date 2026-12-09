@@ -22,7 +22,9 @@ export class SwarmStore {
   private dbStatus: DatabaseStatusInfo;
 
   constructor(dbPath?: string, mongoRepo?: SwarmMongoRepository | null) {
-    const isServerless = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    const isServerless = Boolean(
+      process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+    );
     const resolvedPath =
       dbPath ??
       process.env.SWARM_DB_PATH ??
