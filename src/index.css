@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background: #0b0e0f;
+    color: #f8fafc;
+    min-height: 100vh;
+  }
+}
+
+/* Signature Image-1 Obsidian Graphite + Subtle Emerald Ambient Glow */
+.obsidian-shell {
+  background: radial-gradient(circle at 52% 18%, rgba(34, 197, 94, 0.08) 0%, rgba(16, 20, 22, 0.96) 52%, #0c0f10 100%);
+  border: 1px solid #22292d;
+}
+
+.obsidian-panel {
+  background: #121618;
+  border: 1px solid #222a2e;
+}
+
+.obsidian-card {
+  background: rgba(24, 30, 33, 0.92);
+  color: #f8fafc;
+  border: 1px solid #283237;
+  backdrop-filter: blur(14px);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(74, 222, 128, 0.45);
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(74, 222, 128, 0.25);
+}
+
+.emerald-cta {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: #052e16;
+  font-weight: 700;
+  transition: transform 140ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.emerald-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px -6px rgba(74, 222, 128, 0.5);
+}
+
+.emerald-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.smooth-btn {
+  transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.smooth-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.smooth-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.smooth-btn:focus-visible,
+.emerald-cta:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
+}
+
+.starfield-bg {
+  background-color: #101416;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(34, 197, 94, 0.12) 0%, rgba(16, 20, 22, 0.2) 55%, transparent 75%),
+    radial-gradient(rgba(248, 250, 252, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px;
+}
+
+.invite-glow-card {
+  background: radial-gradient(circle at 30% 15%, rgba(234, 179, 8, 0.26) 0%, rgba(34, 197, 94, 0.14) 45%, #161b1d 90%);
+  border: 1px solid rgba(250, 204, 21, 0.25);
+}
+
+.drill-hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #f59e0b,
+    #f59e0b 10px,
+    #18181b 10px,
+    #18181b 20px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obsidian-card,
+  .hover-lift,
+  .emerald-cta,
+  .smooth-btn {
+    transition: none;
+  }
+}

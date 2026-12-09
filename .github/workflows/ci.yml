@@ -1,0 +1,33 @@
+name: ReliefSwarm CI (Lint, Tests, Accessibility, Security & Build)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (includes built-in node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: 1. Code Quality Check (ESLint)
+        run: npm run lint
+
+      - name: 2. Security, Engine, Persistence & Accessibility Tests (Vitest + axe-core)
+        run: npm test
+
+      - name: 3. TypeScript & Production Bundle Check (Efficiency)
+        run: npm run build

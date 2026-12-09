@@ -1,0 +1,28 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Local environment secrets (NEVER commit API keys)
+.env
+.env.local
+.env.*.local
+
+# Runtime SQLite databases & Playwright reports
+data/
+*.db
+*.sqlite
+*.sqlite-*
+playwright-report/
+test-results/
+
+# OS, archives & deploy temp
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+.netlify/
+reliefswarm-ps02-single.html
+dist-single/
